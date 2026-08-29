@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYNK FITNESS STUDIO</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">SYNK FITNESS STUDIO</div>
+            <button class="sidebar-close" id="sidebarClose">✕</button>
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="#membership" class="nav-link">Membership</a></li>
+                <li><a href="#outlet" class="nav-link">Outlet</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Hamburger Menu Button (Mobile) -->
+    <button class="hamburger" id="hamburger">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+    </button>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+    <!-- Home Section -->
+    <section id="home" class="home-section">
+        <div class="home-content">
+            <h1>SYNK FITNESS STUDIO</h1>
+            <p>Your journey to fitness starts here</p>
+            <a href="#membership" class="btn-primary">Join Now</a>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <h2>About Us</h2>
+        <p>SYNK Fitness Studio is dedicated to helping you achieve your fitness goals with state-of-the-art equipment and expert guidance.</p>
+        <p>We provide a supportive community where every member feels motivated and empowered.</p>
+        <p>Join us and experience a healthier, stronger you.</p>
+    </section>
+
+    <!-- Membership Section -->
+    <section id="membership" class="membership-section">
+        <h2>Membership Plans</h2>
+        <div class="plans-container">
+            <div class="plan-card">
+                <h3>1 Month</h3>
+                <p class="price">₹1,000</p>
+            </div>
+            <div class="plan-card">
+                <h3>6 Months</h3>
+                <p class="price">₹6,000</p>
+            </div>
+            <div class="plan-card">
+                <h3>1 Year</h3>
+                <p class="price">₹8,999</p>
+            </div>
+        </div>
+
+        <div class="membership-form">
+            <h3>Register for Membership</h3>
+            <form id="membershipForm">
+                <div class="form-group">
+                    <label for="memberName">Member Name</label>
+                    <input type="text" id="memberName" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" pattern="[0-9]{10}" placeholder="Enter 10-digit number" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="planSelect">Select Membership Plan</label>
+                    <select id="planSelect" required>
+                        <option value="">-- Choose Plan --</option>
+                        <option value="1month">1 Month (₹1,000)</option>
+                        <option value="6months">6 Months (₹6,000)</option>
+                        <option value="1year">1 Year (₹8,999)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="startDateDisplay">Start Date</label>
+                    <div class="date-field-container">
+                        <input type="text" id="startDateDisplay" class="date-display" placeholder="DD/MM/YYYY" readonly>
+                        <button type="button" id="startDatePickerButton" class="date-picker-btn" aria-label="Choose start date">📅</button>
+                        <input type="date" id="startDate" required class="hidden-date-input">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="endDate">End Date</label>
+                    <input type="text" id="endDate" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="status">Membership Status</label>
+                    <input type="text" id="status" readonly>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Add Membership</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="member-list">
+            <h3>Registered Members</h3>
+            <table id="membersTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Plan</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Members will be populated here -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Outlet Section -->
+    <section id="outlet" class="outlet-section">
+        <h2>Outlet</h2>
+        <div class="outlet-container">
+            <div class="location-card">
+                <div class="location-header">
+                    <h3>Main Gym Location</h3>
+                </div>
+                <div class="location-body">
+                    <p class="address">📍 <strong>Address:</strong></p>
+                    <p class="address-text">2, Radhakrishnan St, Palaniappa Nagar, Valasaravakkam, Chennai, Tamil Nadu 600087</p>
+                    <p class="phone">📞 <strong>Phone:</strong> 9150599074</p>
+                </div>
+                <div class="location-footer">
+                    <a href="https://maps.google.com/?q=Main+Gym+Location" target="_blank" class="btn-maps">
+                        📍 View on Google Maps
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+        <h2>Contact Us</h2>
+        <div class="contact-info">
+            <p><a href="https://wa.me/919150599074" target="_blank" class="whatsapp-btn">WhatsApp: 9150599074</a></p>
+            <p><a href="mailto:surendar0072006@gmail.com" class="email-link">Email: surendar0072006@gmail.com</a></p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 SYNK FITNESS STUDIO. All rights reserved.</p>
+    </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
