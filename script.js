@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const day = String(date.getDate()).padStart(2, '0');
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const year = date.getFullYear();
-        return `${day}/${month}/${year}`;
+        return `${day}-${month}-${year}`;
     }
 
     function addMonths(baseDate, monthsToAdd) {
@@ -195,23 +195,6 @@ document.addEventListener('DOMContentLoaded', () => {
         statusInput.value = getMembershipStatus(endDateInput.value);
     }
 
-    function openWhatsAppMessage(memberData) {
-        const message = `🏋️ *New Membership Registration*
-
-*Name:* ${memberData.name}
-*Phone:* ${memberData.phone}
-*Email:* ${memberData.email}
-*Plan:* ${memberData.plan}
-*Start Date:* ${memberData.startDate}
-*End Date:* ${memberData.endDate}
-*Status:* ${memberData.status}
-
-- SYNK Fitness Studio`;
-
-        const whatsappURL = `https://wa.me/${memberData.phone}?text=${encodeURIComponent(message)}`;
-        window.open(whatsappURL, '_blank');
-    }
-
     function getPlanName(planCode) {
         const planNames = {
             '1month': '1 Month',
@@ -221,57 +204,65 @@ document.addEventListener('DOMContentLoaded', () => {
         return planNames[planCode] || planCode;
     }
 
-    const EMAIL_CONFIG = {
-        publicKey: '',
-        serviceId: '',
-        templateId: '',
-        toEmail: 'surendar0072006@gmail.com'
-    };
+    // ============= EmailJS Configuration =============
+    const EMAILJS_PUBLIC_KEY = 'u_fwUBPMABBEE_6Qy';
+    const EMAILJS_SERVICE_ID = 'service_j2fftjc';
+    const EMAILJS_TEMPLATE_ID = 'template_ill2dhk';
+
+    // Initialize EmailJS using only Public Key
+    if (typeof emailjs !== 'undefined') {
+        emailjs.init({
+            publicKey: EMAILJS_PUBLIC_KEY
+        });
+    }
 
     async function sendRegistrationEmail(member) {
-        const isConfigured = Boolean(
-            EMAIL_CONFIG.publicKey &&
-            EMAIL_CONFIG.serviceId &&
-            EMAIL_CONFIG.templateId
-        );
-
-        if (!isConfigured) {
-            console.warn('Email delivery is not configured. Add real EmailJS or Resend credentials before sending mail from this static site.');
-            return { sent: false, reason: 'not-configured' };
-        }
+        const templateParams = {
+            name: member.name,
+            phone: member.phone,
+            email: member.email,
+            plan: getPlanName(member.plan),
+            start_date: member.startDate,
+            end_date: member.endDate,
+            status: member.status
+        };
 
         try {
-            const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    publicKey: EMAIL_CONFIG.publicKey,
-                    service_id: EMAIL_CONFIG.serviceId,
-                    template_id: EMAIL_CONFIG.templateId,
-                    template_params: {
-                        name: member.name,
-                        phone: member.phone,
-                        email: member.email,
-                        plan: getPlanName(member.plan),
-                        startDate: member.startDate,
-                        endDate: member.endDate,
-                        status: member.status,
-                        to_email: EMAIL_CONFIG.toEmail,
-                        subject: 'New Membership Registration - SYNK Fitness Studio'
-                    }
-                })
-            });
+            if (typeof emailjs !== 'undefined' && typeof emailjs.send === 'function') {
+                const response = await emailjs.send(
+                    EMAILJS_SERVICE_ID,
+                    EMAILJS_TEMPLATE_ID,
+                    templateParams,
+                    EMAILJS_PUBLIC_KEY
+                );
+                console.log('EmailJS notification sent successfully:', response.status, response.text);
+                return { sent: true, response };
+            } else {
+                const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        service_id: EMAILJS_SERVICE_ID,
+                        template_id: EMAILJS_TEMPLATE_ID,
+                        user_id: EMAILJS_PUBLIC_KEY,
+                        template_params: templateParams
+                    })
+                });
 
-            if (!response.ok) {
-                throw new Error(`Email send failed: ${response.status}`);
+                if (!response.ok) {
+                    const errText = await response.text().catch(() => '');
+                    console.error('EmailJS send error:', response.status, errText);
+                    return { sent: false, error: errText };
+                }
+
+                console.log('EmailJS notification sent successfully via API');
+                return { sent: true };
             }
-
-            return { sent: true, reason: 'sent' };
         } catch (error) {
-            console.error('Email send error:', error);
-            return { sent: false, reason: 'send-error' };
+            console.error('EmailJS send error:', error);
+            return { sent: false, error };
         }
     }
 
@@ -353,14 +344,13 @@ document.addEventListener('DOMContentLoaded', () => {
         statusInput.value = '';
 
         renderMembers();
-        const emailResult = await sendRegistrationEmail(member);
 
-        if (emailResult.sent) {
-            alert('Membership added successfully');
-        } else {
-            alert('Membership added successfully. Email delivery is not configured yet. Please set up a valid email service to enable Gmail delivery.');
-        }
+        // Send EmailJS confirmation email (non-blocking for registration flow)
+        sendRegistrationEmail(member).catch((error) => {
+            console.error('EmailJS send error:', error);
+        });
 
+        alert('Membership added successfully');
         memberNameInput.focus();
     });
 
